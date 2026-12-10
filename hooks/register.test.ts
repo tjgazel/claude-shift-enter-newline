@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { addBinding, fresh, isShiftEnter, langOf, removeBinding, stateOf } from './register'
+import { addBinding, fresh, isShiftEnter, joinPath, langOf, removeBinding, stateOf } from './register'
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const parsed = (text: string) => JSON.parse(text)
@@ -123,4 +123,11 @@ test('reports the state of a file', () => {
 test('reads the language setting', () => {
   expect(['portuguese', 'Português', 'pt', 'pt-BR'].map(langOf)).toEqual(Array(4).fill('pt'))
   expect([undefined, 'english', 'spanish', 42].map(langOf)).toEqual(Array(4).fill('en'))
+})
+
+test('joins paths with the separator the base uses', () => {
+  expect(joinPath('C:\\Users\\me', '.claude', 'keybindings.json')).toBe('C:\\Users\\me\\.claude\\keybindings.json')
+  expect(joinPath('C:\\Users\\me\\', 'keybindings.json')).toBe('C:\\Users\\me\\keybindings.json')
+  expect(joinPath('/home/me/', '.claude', 'keybindings.json')).toBe('/home/me/.claude/keybindings.json')
+  expect(joinPath('C:/Users/me', 'keybindings.json')).toBe('C:/Users/me/keybindings.json')
 })
