@@ -154,12 +154,18 @@ async function readLang($: EngineInterface): Promise<Lang> {
   }
 }
 
+// joins with the separator the base already uses, so Windows paths keep backslashes
+export const joinPath = (base: string, ...parts: string[]) => {
+  const sep = base.includes('\\') && !base.includes('/') ? '\\' : '/'
+  return [base.replace(/[\\/]+$/, ''), ...parts].join(sep)
+}
+
 // USERPROFILE before HOME: Git Bash sets HOME to /c/Users/..., which Node cannot open
 async function keybindingsPath($: EngineInterface): Promise<string | undefined> {
   const custom = await $.env.get('CLAUDE_CONFIG_DIR')
-  if (custom !== undefined && custom !== '') return `${custom.replace(/[\\/]+$/, '')}/keybindings.json`
+  if (custom !== undefined && custom !== '') return joinPath(custom, 'keybindings.json')
   const home = (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME'))
-  return home === undefined || home === '' ? undefined : `${home.replace(/[\\/]+$/, '')}/.claude/keybindings.json`
+  return home === undefined || home === '' ? undefined : joinPath(home, '.claude', 'keybindings.json')
 }
 
 async function readFile($: EngineInterface, path: string): Promise<string | undefined> {
