@@ -1,6 +1,6 @@
 {
-  "name": "tjgazel-ctrl-enter-newline",
-  "description": "Ctrl+Enter inserts a newline in the Claude Code prompt.",
+  "name": "tjgazel-shift-enter-newline",
+  "description": "Shift+Enter inserts a newline in the Claude Code prompt.",
   "owner": { "name": "tjgazel" },
-  "plugins": [{ "name": "ctrl-enter-newline", "source": "./" }]
+  "plugins": [{ "name": "shift-enter-newline", "source": "./" }]
 }

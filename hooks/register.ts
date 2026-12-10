@@ -1,8 +1,8 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-const KEY = 'ctrl+enter'
+const KEY = 'shift+enter'
 const ACTION = 'chat:newline'
-const COMMAND = 'ctrl-enter'
+const COMMAND = 'shift-enter'
 const SCHEMA = 'https://www.schemastore.org/claude-code-keybindings.json'
 const DOCS = 'https://code.claude.com/docs/en/keybindings'
 
@@ -11,33 +11,33 @@ export type Lang = 'en' | 'pt'
 
 const TEXT = {
   en: {
-    added: (path: string) => `Ctrl+Enter now inserts a newline (added to ${path}).`,
-    conflict: 'Ctrl+Enter already has another action in your keybindings.json, so it was left alone.',
-    invalid: 'Your keybindings.json is not valid JSON, so it was left alone. Fix it and run /ctrl-enter on.',
+    added: (path: string) => `Shift+Enter now inserts a newline (added to ${path}).`,
+    conflict: 'Shift+Enter already has another action in your keybindings.json, so it was left alone.',
+    invalid: 'Your keybindings.json is not valid JSON, so it was left alone. Fix it and run /shift-enter on.',
     failed: (why: string) => `Could not update keybindings.json: ${why}`,
     noDir: 'Could not find the Claude Code config folder (set CLAUDE_CONFIG_DIR, HOME or USERPROFILE).',
-    on: 'on: Ctrl+Enter inserts a newline.',
-    off: 'off: Ctrl+Enter keeps its default action (send now).',
-    other: 'other: Ctrl+Enter is bound to another action in your file.',
-    removed: 'Removed the Ctrl+Enter binding. Ctrl+Enter is back to its default.',
-    disabled: 'Disabled: the mod will not touch keybindings.json. Run /ctrl-enter on to enable it again.',
+    on: 'on: Shift+Enter inserts a newline.',
+    off: 'off: Shift+Enter has no binding in your keybindings.json (Claude Code default).',
+    other: 'other: Shift+Enter is bound to another action in your file.',
+    removed: 'Removed the Shift+Enter binding. Shift+Enter is back to its default.',
+    disabled: 'Disabled: the mod will not touch keybindings.json. Run /shift-enter on to enable it again.',
     hint:
-      'If Ctrl+Enter still sends your message, your terminal does not report it apart from Enter (it needs the Kitty keyboard protocol). Ctrl+J inserts a newline in any terminal.',
+      'If Shift+Enter still sends your message, your terminal does not report it apart from Enter (it needs the Kitty keyboard protocol, Windows Terminal 1.25 or later, or /terminal-setup in VS Code). Ctrl+J inserts a newline in any terminal.',
     file: (path: string) => `File: ${path}`,
   },
   pt: {
-    added: (path: string) => `Ctrl+Enter agora quebra a linha (adicionado em ${path}).`,
-    conflict: 'O Ctrl+Enter já tem outra ação no seu keybindings.json, então não mexi.',
-    invalid: 'O seu keybindings.json não é um JSON válido, então não mexi. Corrija e rode /ctrl-enter on.',
+    added: (path: string) => `Shift+Enter agora quebra a linha (adicionado em ${path}).`,
+    conflict: 'O Shift+Enter já tem outra ação no seu keybindings.json, então não mexi.',
+    invalid: 'O seu keybindings.json não é um JSON válido, então não mexi. Corrija e rode /shift-enter on.',
     failed: (why: string) => `Não consegui atualizar o keybindings.json: ${why}`,
     noDir: 'Não encontrei a pasta de configuração do Claude Code (defina CLAUDE_CONFIG_DIR, HOME ou USERPROFILE).',
-    on: 'ligado: Ctrl+Enter quebra a linha.',
-    off: 'desligado: Ctrl+Enter mantém a ação padrão (enviar agora).',
-    other: 'outro: o Ctrl+Enter está ligado a outra ação no seu arquivo.',
-    removed: 'Removi o atalho do Ctrl+Enter. Ele voltou ao padrão.',
-    disabled: 'Desativado: o mod não vai mexer no keybindings.json. Rode /ctrl-enter on para ativar de novo.',
+    on: 'ligado: Shift+Enter quebra a linha.',
+    off: 'desligado: o Shift+Enter não tem atalho no seu keybindings.json (padrão do Claude Code).',
+    other: 'outro: o Shift+Enter está ligado a outra ação no seu arquivo.',
+    removed: 'Removi o atalho do Shift+Enter. Ele voltou ao padrão.',
+    disabled: 'Desativado: o mod não vai mexer no keybindings.json. Rode /shift-enter on para ativar de novo.',
     hint:
-      'Se o Ctrl+Enter ainda enviar a mensagem, o seu terminal não o distingue do Enter (precisa do protocolo de teclado Kitty). O Ctrl+J quebra a linha em qualquer terminal.',
+      'Se o Shift+Enter ainda enviar a mensagem, o seu terminal não o distingue do Enter (precisa do protocolo de teclado Kitty, do Windows Terminal 1.25 ou mais novo, ou do /terminal-setup no VS Code). O Ctrl+J quebra a linha em qualquer terminal.',
     file: (path: string) => `Arquivo: ${path}`,
   },
 } as const
@@ -60,13 +60,13 @@ const parse = (text: string): Doc | undefined => {
 const dump = (doc: unknown) => `${JSON.stringify(doc, null, 2)}\n`
 
 // Claude Code reads key names case-insensitively and accepts aliases
-export const isCtrlEnter = (key: string) => {
+export const isShiftEnter = (key: string) => {
   const parts = key
     .toLowerCase()
     .split('+')
     .map(p => p.trim())
-    .map(p => (p === 'control' ? 'ctrl' : p === 'return' ? 'enter' : p))
-  return parts.length === 2 && parts.includes('ctrl') && parts.includes('enter')
+    .map(p => (p === 'return' ? 'enter' : p))
+  return parts.length === 2 && parts.includes('shift') && parts.includes('enter')
 }
 
 const chatBlocks = (doc: Doc) =>
@@ -79,7 +79,7 @@ const chatBlocks = (doc: Doc) =>
 const existing = (doc: Doc) => {
   for (const block of chatBlocks(doc)) {
     for (const [key, action] of Object.entries(block.bindings)) {
-      if (isCtrlEnter(key)) return { block, key, action }
+      if (isShiftEnter(key)) return { block, key, action }
     }
   }
   return undefined
@@ -168,7 +168,7 @@ async function readFile($: EngineInterface, path: string): Promise<string | unde
 
 // keeps the first version of a file this mod changes, once
 async function backup($: EngineInterface, path: string, text: string | undefined) {
-  const copy = `${path}.ctrl-enter-newline.bak`
+  const copy = `${path}.shift-enter-newline.bak`
   if (text !== undefined && text.trim() !== '' && !(await $.fs.exists(copy))) {
     await $.fs.write(copy, text)
   }
@@ -237,7 +237,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: COMMAND,
-      description: 'Ctrl+Enter newline: status, on or off',
+      description: 'Shift+Enter newline: status, on or off',
       argumentHint: '[status|on|off]',
     })
 
